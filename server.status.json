@@ -1,0 +1,22 @@
+{
+  "started": true,
+  "requestedHttpsPort": 443,
+  "boundHttpsPort": 444,
+  "requestedHttpPort": 80,
+  "boundHttpPort": 81,
+  "addresses": [
+    "172.27.208.1",
+    "10.195.91.129"
+  ],
+  "detected_local_ips": [
+    "172.27.208.1",
+    "10.195.91.129"
+  ],
+  "missing_sans": [
+    "172.27.208.1",
+    "10.195.91.129"
+  ],
+  "openssl_available": false,
+  "timestamp": "2025-11-11T15:37:47.662Z",
+  "latestLocation": null
+}

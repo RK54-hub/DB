@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Live Tracking System</title>
+	<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+	<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- Device Add Dialog -->
+<div id="device-dialog" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:2000;align-items:center;justify-content:center;">
+	<div style="background:#fff;padding:24px 32px;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,0.2);min-width:320px;max-width:90vw;">
+		<h3 style="margin-top:0;">Add Device</h3>
+		<label for="device-name">Name:</label>
+		<input type="text" id="device-name" style="width:100%;margin-bottom:12px;padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;">
+		<div style="margin-bottom:12px;">
+			<label>Share Location:</label>
+			<label style="margin-left:12px;"><input type="radio" name="share-location" value="on" checked> On</label>
+			<label style="margin-left:12px;"><input type="radio" name="share-location" value="off"> Off</label>
+			<br>
+			<label>Mobile Number:
+				<input type="text" id="device-mobile" style="margin-bottom:10px;width:90%;padding:6px 10px;border-radius:4px;border:1px solid #ccc;" maxlength="15" pattern="[0-9]+">
+			</label>
+			<br>
+		</div>
+		<button id="device-submit-btn" style="padding:6px 18px;font-size:1rem;border-radius:4px;border:none;background:#136aec;color:#fff;cursor:pointer;">Submit</button>
+		<button id="device-cancel-btn" style="padding:6px 18px;font-size:1rem;border-radius:4px;border:none;background:#ccc;color:#333;cursor:pointer;margin-left:8px;">Cancel</button>
+	</div>
+</div>
+
+<!-- Share Location Dialog -->
+<div id="share-location-dialog" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:2001;align-items:center;justify-content:center;">
+  <div style="background:#fff;padding:24px 32px;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,0.2);min-width:300px;max-width:90vw;">
+    <h3 style="margin-top:0;">Connect Your Device</h3>
+    <p>To track your current location on the map, please allow location access and click 'Connect'.</p>
+	<label>Name: <input type="text" id="share-location-name" style="margin-bottom:10px;width:90%;padding:6px 10px;border-radius:4px;border:1px solid #ccc;"></label><br>
+    <button id="connect-device-btn" style="margin-top:16px;padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#136aec;color:#fff;cursor:pointer;">Connect</button>
+    <button id="close-share-dialog-btn" style="margin-top:16px;margin-left:8px;padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#ccc;color:#333;cursor:pointer;">Cancel</button>
+  </div>
+</div>
+
+<!-- DASHBOARD OVERLAY -->
+<div id="dashboard-overlay" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(255,255,255,0.98);z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+	<h1 style="font-size:2.5rem;font-weight:700;margin-bottom:32px;color:#136aec;letter-spacing:1px;">Public Bus Live Tracking System</h1>
+	<div style="display:flex;gap:24px;">
+		<button id="create-account-btn" style="padding:12px 32px;font-size:1.2rem;border-radius:8px;border:none;background:#28a745;color:#fff;cursor:pointer;font-weight:600;">Create Account</button>
+		<button id="login-btn" style="padding:12px 32px;font-size:1.2rem;border-radius:8px;border:none;background:#136aec;color:#fff;cursor:pointer;font-weight:600;">Get Started &nbsp;&#x2794;</button>
+	</div>
+</div>
+
+<!-- Main app -->
+<div id="main-app-content" style="display:none;">
+	<div id="info">Waiting for location...</div>
+
+	<button id="open-search-bar-btn" style="position:absolute;top:18px;left:18px;z-index:1202;padding:8px 14px;font-size:1rem;border-radius:6px;border:none;background:#136aec;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);">☰ Menu</button>
+	<div id="search-bar-overlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:2002;background:rgba(0,0,0,0.01);"></div>
+
+	<!-- Sidebar -->
+	<div id="search-bar" style="position:fixed;top:0;left:0;height:100vh;width:320px;max-width:90vw;z-index:2003;background:#fff;box-shadow:2px 0 12px rgba(0,0,0,0.18);padding:24px 18px 18px 18px;transform:translateX(-100%);transition:transform 0.3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;gap:14px;">
+		<button id="bus-entry-btn" style="padding:8px 18px;font-size:1rem;border-radius:6px;border:none;background:#4caf50;color:#fff;cursor:pointer;font-weight:600;box-shadow:0 2px 8px rgba(76,175,80,0.15);margin-bottom:8px;">Bus Entry</button>
+		<input type="text" id="from-input" placeholder="From location..." style="padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;min-width:180px;">
+		<input type="text" id="to-input" placeholder="To location..." style="padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;min-width:180px;">
+		<button id="route-btn" style="padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#136aec;color:#fff;cursor:pointer;">Show Route</button>
+		<input type="text" id="location-input" placeholder="Search location..." style="padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;min-width:180px;">
+		<button id="search-btn" style="padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#007bff;color:#fff;cursor:pointer;">Search</button>
+		<button id="bus-details-btn" style="padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#009688;color:#fff;cursor:pointer;" onclick="window.location.href='bus-details.html'">Bus Details</button>
+		<button id="satellite-view-btn" style="padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#607d8b;color:#fff;cursor:pointer;">Satellite View</button>
+		<button id="tilt-map-btn" style="padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#ff9800;color:#fff;cursor:pointer;">Tilt</button>
+		<button id="entry-logout-btn" style="margin-top:8px;padding:6px 14px;font-size:1rem;border-radius:4px;border:none;background:#e91e63;color:#fff;cursor:pointer;">Logout</button>
+	</div>
+
+	<div id="route-info" style="position:absolute;top:30px;right:30px;z-index:1202;background:#fff;padding:10px 18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.15);display:none;flex-direction:column;gap:6px;align-items:flex-end;min-width:180px;">
+		<span id="distance"></span>
+		<span id="duration"></span>
+	</div>
+
+	<!-- Map and compact View DB panel -->
+	<div id="map" style="position:absolute;top:0;left:0;width:100vw;height:100vh;z-index:100;">
+		<div id="view-db-panel" style="display:none;position:absolute;top:12px;right:12px;z-index:2200;width:320px;max-height:60vh;overflow:auto;background:rgba(255,255,255,0.96);border:1px solid rgba(0,0,0,0.12);border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.15);padding:8px;font-size:13px;">
+			<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+				<strong style="font-size:14px;">DB: bus_entries</strong>
+				<button id="view-db-panel-close" title="Close" style="background:transparent;border:none;font-size:18px;cursor:pointer;">×</button>
+			</div>
+			<div id="view-db-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+		</div>
+	</div>
+
+	<div id="entry-loading-status" style="position:absolute;bottom:70px;left:50%;transform:translateX(-50%);z-index:1201;background:#fff3e0;color:#ff9800;padding:8px 18px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.10);font-size:1rem;min-width:220px;text-align:center;display:none;">Loading...</div>
+	<button id="fix-location-btn" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:1200;padding:8px 18px;font-size:1rem;border-radius:6px;border:none;background:#28a745;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);">Fix My Location</button>
+	<div id="share-status-bar" style="position:absolute;bottom:120px;left:50%;transform:translateX(-50%);z-index:1201;background:#fff3e0;color:#ff5722;padding:8px 18px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.10);font-size:1rem;min-width:220px;text-align:center;display:none;">Status: Not sharing</div>
+</div>
+
+<!-- Bus Entry Dialog (auto-fill button included via script enhancement) -->
+<div id="bus-entry-dialog" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:4000;align-items:center;justify-content:center;">
+  <div style="background:#fff;padding:24px 32px;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,0.2);min-width:320px;max-width:90vw;display:flex;flex-direction:column;gap:14px;">
+    <h3 style="margin-top:0;">Bus Entry</h3>
+    <label>Name:
+      <input type="text" id="bus-entry-name" style="width:100%;margin-bottom:12px;padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;">
+    </label>
+    <label>Mobile Number:
+      <input type="text" id="bus-entry-mobile" style="width:100%;margin-bottom:12px;padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;" maxlength="15" pattern="[0-9]+">
+    </label>
+    <label style="display:flex;gap:8px;align-items:center;">Latitude:
+      <input type="text" id="bus-entry-lat" style="flex:1;padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;">
+      <button id="bus-entry-use-location-btn" style="padding:6px 10px;border-radius:4px;border:none;background:#136aec;color:#fff;cursor:pointer;">Use Current Location</button>
+    </label>
+    <label>Longitude:
+      <input type="text" id="bus-entry-lng" style="width:100%;margin-bottom:12px;padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;">
+    </label>
+    <label>Bus No:
+      <input type="text" id="bus-entry-busno" style="width:100%;margin-bottom:12px;padding:6px 10px;font-size:1rem;border-radius:4px;border:1px solid #ccc;">
+    </label>
+    <div id="bus-entry-loc-status" style="font-size:0.9rem;color:#666;display:none;">Fetching location...</div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button id="bus-entry-cancel-btn" style="background:#e91e63;color:#fff;padding:8px 18px;border-radius:6px;border:none;">Cancel</button>
+      <button id="bus-entry-submit-btn" style="background:#136aec;color:#fff;padding:8px 18px;border-radius:6px;border:none;">Submit</button>
+      <button id="bus-entry-track-btn" style="background:#ff9800;color:#fff;padding:8px 18px;border-radius:6px;border:none;">Track This Mobile</button>
+    </div>
+    <div id="bus-entry-status" style="color:#ff9800;margin-top:8px;display:none;"></div>
+  </div>
+</div>
+
+<!-- View DB overlay (fallback) -->
+<button id="view-db-btn" style="position:fixed;top:18px;right:18px;z-index:6001;padding:8px 12px;background:#333;color:#fff;border:none;border-radius:6px;cursor:pointer;">Buses</button>
+<div id="view-db-overlay" style="display:none;position:fixed;   top:0;left:0;width:100vw;height:100px;background:#ac979780;z-index:6002;align-items:center;justify-content:center;">
+  <div style="max-width:90vw;max-height:10px;overflow:scroll;background:#fff;padding:16px;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.3);">
+    <button id="view-db-close" style="float:right;background:#e53935;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">Close</button>
+    <h3 style="margin-top:0;">Database: bus_entries</h3>
+    <pre id="view-db-content" style="white-space:pre-wrap;word-break:break-word;margin-top:36px;"></pre>
+  </div>
+</div>
+
+<!-- Scripts: include once -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="script.js"></script>
+
+<!-- Minimal initializer -->
+<script>
+/* filepath: h:\RK.html full\projects space\Live Traking System\index.html */
+/* Minimal page init: handle login button and initialize map if provided by script.js */
+document.addEventListener('DOMContentLoaded', function() {
+	const dashboard = document.getElementById('dashboard-overlay');
+	const mainApp = document.getElementById('main-app-content');
+	const loginBtn = document.getElementById('login-btn');
+	if (dashboard && mainApp && loginBtn) {
+		loginBtn.addEventListener('click', function() {
+			dashboard.style.display = 'none';
+			mainApp.style.display = '';
+			if (typeof initializeMap === 'function') {
+				setTimeout(initializeMap, 100);
+			}
+		});
+	}
+});

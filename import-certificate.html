@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Import SSL Certificate - RK Live Tracking</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 0 20px; }
+        .step { margin-bottom: 20px; padding: 10px; background: #f5f5f5; border-radius: 5px; }
+        .browser { margin-top: 30px; }
+        .download-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .warning { color: #721c24; background: #f8d7da; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Import SSL Certificate</h1>
+    
+    <div class="warning">
+        <strong>Note:</strong> Only import certificates from sources you trust. This is for development/testing purposes only.
+    </div>
+
+    <div class="step">
+        <h3>1. Download the Certificate</h3>
+        <a href="ca.crt" download class="download-btn">Download Root CA Certificate</a>
+    </div>
+
+    <div class="browser">
+        <h3>Chrome/Edge Instructions:</h3>
+        <ol>
+            <li>Go to Settings (⋮ menu)</li>
+            <li>Search for "certificate" or go to Privacy and security → Security</li>
+            <li>Click "Manage certificates"</li>
+            <li>Go to "Trusted Root Certification Authorities" tab</li>
+            <li>Click "Import" and select the downloaded ca.crt file</li>
+            <li>Click through the wizard, accepting defaults</li>
+            <li>Restart your browser</li>
+        </ol>
+    </div>
+
+    <div class="browser">
+        <h3>Firefox Instructions:</h3>
+        <ol>
+            <li>Go to Settings (☰ menu)</li>
+            <li>Privacy & Security → Certificates</li>
+            <li>Click "View Certificates"</li>
+            <li>Go to "Authorities" tab</li>
+            <li>Click "Import" and select the downloaded ca.crt file</li>
+            <li>Check "Trust this CA to identify websites"</li>
+            <li>Click OK and restart Firefox</li>
+        </ol>
+    </div>
+
+    <div class="step">
+        <h3>After Installation</h3>
+        <p>Once installed, you can access the secure site without warnings at:</p>
+        <ul>
+            <li><a href="https://localhost">https://localhost</a></li>
+            <li>Or your local IP: <script>
+                document.write(window.location.protocol + '//' + window.location.hostname);
+            </script></li>
+        </ul>
+    </div>
+
+    <div class="warning">
+        <p><strong>Security Note:</strong> 
+        Remember to remove this certificate from your trusted roots when you're done testing,
+        especially if you're using a shared computer.</p>
+    </div>
+</body>
+</html>

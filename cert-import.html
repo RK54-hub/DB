@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Import SSL Certificate - RK Live Tracking</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 20px auto; padding: 20px; line-height: 1.6; }
+        .step { background: #f8f9fa; padding: 15px; margin: 15px 0; border-radius: 8px; }
+        .warning { background: #fff3cd; color: #664d03; padding: 15px; border-radius: 8px; }
+        .cert-file { background: #d1e7dd; color: #0f5132; padding: 15px; border-radius: 8px; margin: 15px 0; }
+        h2 { color: #333; margin-top: 30px; }
+        ul, ol { margin-bottom: 20px; }
+        li { margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <h1>Import SSL Certificate</h1>
+    
+    <div class="warning">
+        <strong>Important:</strong> You're seeing the "Your connection is not private" warning because this site uses a self-signed certificate. 
+        Follow these steps to trust the certificate.
+    </div>
+
+    <div class="cert-file">
+        Your certificate file is: <strong>server.cert</strong><br>
+        Location: <code>h:\RK.html full\DB\server.cert</code>
+    </div>
+
+    <h2>Chrome / Edge Instructions:</h2>
+    <ol>
+        <li>Click the "Not secure" warning in your address bar</li>
+        <li>Click "Certificate (Invalid)"</li>
+        <li>Click "Certificate Details" tab</li>
+        <li>Click "Export" and save the certificate</li>
+        <li>Open Chrome/Edge Settings</li>
+        <li>Search for "Manage certificates"</li>
+        <li>Go to "Trusted Root Certification Authorities" tab</li>
+        <li>Click Import and select the saved certificate</li>
+        <li>Restart your browser</li>
+    </ol>
+
+    <h2>Firefox Instructions:</h2>
+    <ol>
+        <li>Click the lock icon with X (warning)</li>
+        <li>Click "Connection not secure"</li>
+        <li>Click "More Information"</li>
+        <li>Go to "Security" tab</li>
+        <li>Click "View Certificate"</li>
+        <li>Go to "Details" tab and click "Export"</li>
+        <li>Open Firefox Settings</li>
+        <li>Privacy & Security → View Certificates</li>
+        <li>Go to "Authorities" tab</li>
+        <li>Click "Import" and select the certificate</li>
+        <li>Check "Trust this CA to identify websites"</li>
+        <li>Click OK and restart Firefox</li>
+    </ol>
+
+    <div class="step">
+        <strong>After importing:</strong>
+        <ul>
+            <li>Restart your browser completely</li>
+            <li>Access the site again at: <a href="https://localhost">https://localhost</a></li>
+            <li>The warning should now be gone</li>
+        </ul>
+    </div>
+
+    <div class="warning">
+        <strong>Note:</strong> This is for development/testing only. For production, always use properly signed certificates from a trusted Certificate Authority.
+    </div>
+</body>
+</html>
